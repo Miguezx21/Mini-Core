@@ -1,0 +1,4 @@
+# Copia este archivo como application-local.properties (NO se sube a Git)
+# y pon aqui los datos de tu MySQL local.
+spring.datasource.username=root
+spring.datasource.password=TU_CONTRASENA_DE_MYSQL

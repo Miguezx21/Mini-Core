@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mini-core MVC - Comisiones de venta</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-4">
+
+    <!-- VISTA (V de MVC): esta plantilla solo MUESTRA lo que el controller
+         puso en el Model (reglas, reporte, error). No calcula nada. -->
+
+    <h1 class="h3 mb-1">Cálculo de comisiones de venta</h1>
+    <p class="text-muted mb-4">Mini-core MVC con Spring Boot: filtra las ventas por rango de fechas
+        y calcula la comisión de cada vendedor según las reglas.</p>
+
+    <!-- Formulario de filtro: GET para que la URL con las fechas se pueda compartir. -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form th:action="@{/comisiones}" method="get" class="row g-3 align-items-end">
+                <div class="col-sm-4">
+                    <label for="fechaInicio" class="form-label">Fecha inicio</label>
+                    <input type="date" id="fechaInicio" name="fechaInicio" class="form-control"
+                           th:value="${fechaInicio}" required>
+                </div>
+                <div class="col-sm-4">
+                    <label for="fechaFin" class="form-label">Fecha fin</label>
+                    <input type="date" id="fechaFin" name="fechaFin" class="form-control"
+                           th:value="${fechaFin}" required>
+                </div>
+                <div class="col-sm-4">
+                    <button type="submit" class="btn btn-primary w-100">Calcular comisiones</button>
+                </div>
+            </form>
+            <p class="small text-muted mt-2 mb-0">Datos de demostración entre enero y marzo de 2026.</p>
+        </div>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}">Error</div>
+
+    <div class="row g-4">
+        <!-- Resultado del mini-core -->
+        <div class="col-lg-8">
+            <div th:if="${reporte}" class="card">
+                <div class="card-header">
+                    Comisiones del
+                    <strong th:text="${#temporals.format(reporte.fechaInicio, 'dd/MM/yyyy')}">01/01/2026</strong>
+                    al
+                    <strong th:text="${#temporals.format(reporte.fechaFin, 'dd/MM/yyyy')}">31/01/2026</strong>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-striped mb-0 align-middle">
+                        <thead>
+                        <tr>
+                            <th>Vendedor</th>
+                            <th class="text-end">N.º ventas</th>
+                            <th class="text-end">Total vendido</th>
+                            <th>Regla</th>
+                            <th class="text-end">Comisión</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="fila : ${reporte.comisiones}">
+                            <td th:text="${fila.vendedor}">Ana</td>
+                            <td class="text-end" th:text="${fila.numeroVentas}">2</td>
+                            <td class="text-end" th:text="${'$' + #numbers.formatDecimal(fila.totalVendido, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                            <td>
+                                <span th:if="${fila.reglaAplicada}" class="badge bg-success"
+                                      th:text="${fila.reglaAplicada + ' (' + #numbers.formatDecimal(fila.porcentaje, 1, 2) + ' %)'}">Plata</span>
+                                <span th:unless="${fila.reglaAplicada}" class="badge bg-secondary">Sin regla</span>
+                            </td>
+                            <td class="text-end fw-semibold" th:text="${'$' + #numbers.formatDecimal(fila.comision, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                        </tr>
+                        </tbody>
+                        <tfoot class="table-group-divider">
+                        <tr class="fw-bold">
+                            <td colspan="2">Total</td>
+                            <td class="text-end" th:text="${'$' + #numbers.formatDecimal(reporte.totalVendido, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                            <td></td>
+                            <td class="text-end" th:text="${'$' + #numbers.formatDecimal(reporte.totalComisiones, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                        </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <div th:unless="${reporte}" class="alert alert-info">
+                Elige un rango de fechas y pulsa <strong>Calcular comisiones</strong>.
+            </div>
+
+            <!-- Detalle: las ventas que entraron en el filtro -->
+            <div th:if="${reporte}" class="card mt-4">
+                <div class="card-header">
+                    Ventas dentro del rango (<span th:text="${#lists.size(reporte.ventasDelRango)}">0</span>)
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Vendedor</th>
+                            <th class="text-end">Monto</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="venta : ${reporte.ventasDelRango}">
+                            <td th:text="${#temporals.format(venta.fecha, 'dd/MM/yyyy')}">05/01/2026</td>
+                            <td th:text="${venta.vendedor.nombre}">Ana</td>
+                            <td class="text-end" th:text="${'$' + #numbers.formatDecimal(venta.monto, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(reporte.ventasDelRango)}">
+                            <td colspan="3" class="text-muted">No hay ventas en este rango.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla Regla -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">Reglas de comisión</div>
+                <ul class="list-group list-group-flush">
+                    <li th:each="regla : ${reglas}" class="list-group-item d-flex justify-content-between">
+                        <span>
+                            <strong th:text="${regla.nombre}">Oro</strong>:
+                            ventas ≥ <span th:text="${'$' + #numbers.formatDecimal(regla.montoMinimo, 1, 'COMMA', 2, 'POINT')}">$2,000.00</span>
+                        </span>
+                        <span class="badge bg-primary" th:text="${#numbers.formatDecimal(regla.porcentaje, 1, 2) + ' %'}">8 %</span>
+                    </li>
+                </ul>
+                <div class="card-body small text-muted">
+                    Se aplica la regla más alta que alcance el total vendido en el rango.
+                    Comisión = total × porcentaje.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
