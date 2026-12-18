@@ -237,14 +237,14 @@ src/main/resources/
 - Render (despliegue con Docker): https://render.com/docs/docker
 
 **Videos que me sirvieron para aprender Spring MVC**
-- _[PEGAR LINK DE VIDEO 1]_
-- _[PEGAR LINK DE VIDEO 2]_
+- https://www.youtube.com/watch?v=1VVP5pDKAiI
+- https://www.youtube.com/watch?v=8X2acANBuLk&t=10s
 
 ---
 
 ## Contacto
 
 **Miguel Ángel Peña Rodríguez**, estudiante de Ingeniería de Software, UDLA
-- Correo institucional: _[nombre.apellido@udla.edu.ec]_
-- Correo personal: _[tu correo personal]_
+- Correo institucional: miguel.pena@udla.edu.ec
+- Correo personal: miguel.pena.rodriguez1231@gmail.com
 - GitHub: [@Miguezx21](https://github.com/Miguezx21)
